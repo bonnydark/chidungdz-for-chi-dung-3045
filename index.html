@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071426">
+<title>Christmas Magic 🎄</title>
+<style>
+  *{box-sizing:border-box} html,body{margin:0;width:100%;min-height:100%;font-family:Georgia,'Times New Roman',serif;color:#fff;background:#061326;overflow-x:hidden}
+  body{min-height:100vh;background:radial-gradient(ellipse at 50% 35%,#18395a 0%,#0a1c34 45%,#030914 100%);position:relative}
+  #sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+  .stars{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20% 30%,#fff9 50%,transparent 60%),radial-gradient(1px 1px at 70% 18%,#fff9 50%,transparent 60%),radial-gradient(2px 2px at 85% 55%,#fff8 50%,transparent 60%),radial-gradient(1px 1px at 38% 72%,#fff9 50%,transparent 60%);background-size:280px 220px;opacity:.65;z-index:0}
+  .snow{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}.flake{position:absolute;top:-20px;color:#fff;opacity:.85;animation:fall linear infinite;text-shadow:0 0 8px #bdeaff}.flake:nth-child(3n){font-size:7px;opacity:.6}.flake:nth-child(3n+1){font-size:12px}@keyframes fall{to{transform:translate3d(50px,110vh,0) rotate(360deg)}}
+  main{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:center;text-align:center;padding:44px 18px 30px}
+  .eyebrow{letter-spacing:5px;text-transform:uppercase;color:#d6eaff;font:600 11px Arial,sans-serif;opacity:.85;margin:4px 0 12px}
+  h1{font-size:clamp(34px,7vw,66px);line-height:1.05;margin:0;color:#fff3d4;text-shadow:0 0 16px #ffd77a88,0 3px 20px #0008;font-weight:normal}
+  .subtitle{font:14px Arial,sans-serif;color:#d7e7f7;letter-spacing:1.4px;margin:13px 0 5px}
+  .scene{position:relative;width:min(440px,92vw);height:440px;margin:0 auto -2px;display:grid;place-items:center}
+  .glow{position:absolute;width:310px;height:310px;bottom:12px;border-radius:50%;background:radial-gradient(circle,#e8c86b22 0%,#7fc5ff10 45%,transparent 70%);filter:blur(8px)}
+  .tree{position:relative;width:270px;height:360px;filter:drop-shadow(0 10px 18px #0008)}
+  .star{position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:45px;color:#ffe99b;text-shadow:0 0 8px #fff,0 0 24px #ffcb45,0 0 45px #ffb52e;animation:twinkle 1.8s ease-in-out infinite alternate;z-index:4}
+  @keyframes twinkle{to{transform:translateX(-50%) scale(1.18) rotate(8deg);filter:brightness(1.3)}}
+  .layer{position:absolute;left:50%;transform:translateX(-50%);width:0;height:0;border-left:var(--w) solid transparent;border-right:var(--w) solid transparent;border-bottom:var(--h) solid var(--green);filter:drop-shadow(0 4px 0 #06291e)}
+  .l1{top:49px;--w:65px;--h:112px;--green:#18734c}.l2{top:104px;--w:93px;--h:130px;--green:#126441}.l3{top:166px;--w:121px;--h:140px;--green:#0d5538}.trunk{position:absolute;top:294px;left:50%;transform:translateX(-50%);width:34px;height:57px;background:linear-gradient(90deg,#60351f,#a66a3b,#59301c);border-radius:3px}
+  .garland{position:absolute;left:50%;transform:translateX(-50%);border-bottom:3px solid #f5d77b;border-radius:0 0 50% 50%;z-index:3;filter:drop-shadow(0 0 4px #ffdf77)}.g1{top:113px;width:104px;height:43px}.g2{top:177px;width:164px;height:58px}.g3{top:244px;width:215px;height:52px}
+  .ornaments{position:absolute;inset:45px 10px 40px;z-index:4}.bauble{position:absolute;width:13px;height:13px;border-radius:50%;box-shadow:0 0 10px currentColor, inset -3px -3px 4px #0005;background:currentColor}.b1{top:95px;left:48%;color:#ff5757}.b2{top:148px;left:27%;color:#f7d66a}.b3{top:160px;right:26%;color:#65c7ff}.b4{top:218px;left:17%;color:#ff6b9b}.b5{top:229px;right:16%;color:#ffe27b}.b6{top:267px;left:45%;color:#72e6a2}.b7{top:194px;left:65%;color:#ff6969}.b8{top:128px;left:64%;color:#b99aff}
+  .tree-lights{position:absolute;inset:65px 15px 60px;z-index:5}.light{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff4a6;box-shadow:0 0 8px 3px #ffe88c;animation:blink 1.3s infinite alternate}.light:nth-child(2n){animation-delay:.5s;background:#b7eaff;box-shadow:0 0 8px 3px #82d8ff}.light:nth-child(3n){animation-delay:.9s;background:#ffb4ca;box-shadow:0 0 8px 3px #ff8aaa}@keyframes blink{to{opacity:.25;transform:scale(.65)}}
+  .message{max-width:590px;margin:0 auto 22px;padding:0 12px}.message h2{font-size:clamp(22px,4vw,30px);font-weight:normal;color:#ffe6a3;margin:0 0 9px}.message p{font:15px/1.7 Arial,sans-serif;color:#dbe8f5;margin:0}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.btn{border:1px solid #e9d18d88;background:#ffffff10;color:#fff4d5;padding:12px 19px;border-radius:30px;font:13px Arial,sans-serif;letter-spacing:.4px;cursor:pointer;backdrop-filter:blur(8px);transition:.25s}.btn:hover{background:#e8c9792b;transform:translateY(-2px);box-shadow:0 5px 22px #e8c97922}.footer{margin-top:28px;font:11px Arial,sans-serif;letter-spacing:2px;color:#a9c0d6;opacity:.7}
+  .hint{font:11px Arial,sans-serif;color:#aac1d8;margin-top:10px;opacity:.75}
+  @media(max-width:480px){main{padding-top:35px}.scene{height:390px;transform:scale(.9);transform-origin:top center;margin-bottom:-35px}.message p{font-size:14px}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas><div class="stars"></div><div class="snow" id="snow"></div>
+<main>
+  <div class="eyebrow">A little winter wonderland</div>
+  <h1>Merry Christmas</h1>
+  <div class="subtitle">CHÚC MỪNG GIÁNG SINH</div>
+  <section class="scene" aria-label="Cây thông Noel lung linh">
+    <div class="glow"></div>
+    <div class="tree">
+      <div class="star">★</div>
+      <div class="layer l1"></div><div class="layer l2"></div><div class="layer l3"></div>
+      <div class="garland g1"></div><div class="garland g2"></div><div class="garland g3"></div>
+      <div class="ornaments"><i class="bauble b1"></i><i class="bauble b2"></i><i class="bauble b3"></i><i class="bauble b4"></i><i class="bauble b5"></i><i class="bauble b6"></i><i class="bauble b7"></i><i class="bauble b8"></i></div>
+      <div class="tree-lights" id="treeLights"></div><div class="trunk"></div>
+    </div>
+  </section>
+  <section class="message">
+    <h2>Điều ước mùa Giáng Sinh ✨</h2>
+    <p>you look like my lover, i alone and you alone? mind you been my girlfriend and come with me'till the end of the life and become my wife? ❤️ will u marry me? dear my lover</p>
+  </section>
+  <div class="actions">
+    <button class="btn" id="fireworksBtn">✦ Bắn pháo hoa</button>
+    <button class="btn" id="musicBtn">♫ Music from love</button>
+  </div>
+  <div class="hint">Nhấn “Bắn pháo hoa” để thắp sáng bầu trời đêm</div>
+  <div class="footer">MADE WITH ✦ My Love For You</div>
+</main>
+<script>
+// Snowfall
+const snow=document.getElementById('snow');
+for(let i=0;i<75;i++){const f=document.createElement('span');f.className='flake';f.textContent=Math.random()>.5?'❄':'·';f.style.left=Math.random()*100+'%';f.style.animationDuration=(7+Math.random()*12)+'s';f.style.animationDelay=(-Math.random()*18)+'s';f.style.fontSize=(6+Math.random()*12)+'px';snow.appendChild(f)}
+// Tiny lights on the tree
+const lights=document.getElementById('treeLights');
+for(let i=0;i<28;i++){const l=document.createElement('i');l.className='light';l.style.left=(18+Math.random()*64)+'%';l.style.top=(Math.random()*88)+'%';lights.appendChild(l)}
+// Fireworks canvas
+const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d');let W,H,particles=[];
+function resize(){W=canvas.width=innerWidth*devicePixelRatio;H=canvas.height=innerHeight*devicePixelRatio;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+resize();addEventListener('resize',resize);
+function burst(x,y){const colors=['#ffd36e','#ff6b8b','#83dcff','#c5a2ff','#a5f2b1','#fff1c1'];const color=colors[Math.floor(Math.random()*colors.length)];for(let i=0;i<65;i++){const a=Math.PI*2*i/65+Math.random()*.08,s=1.1+Math.random()*4;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:65+Math.random()*25,max:90,color,size:1+Math.random()*2})}}
+function animate(){ctx.clearRect(0,0,innerWidth,innerHeight);particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.99;p.vy*=.99;p.life--;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.shadowBlur=12;ctx.shadowColor=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;ctx.shadowBlur=0;requestAnimationFrame(animate)}animate();
+function randomBurst(){burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.12+Math.random()*.42))}
+document.getElementById('fireworksBtn').addEventListener('click',()=>{randomBurst();setTimeout(randomBurst,350);setTimeout(randomBurst,700)});
+// A gentle original chime pattern using Web Audio (no external music files)
+let audio=null,musicTimer=null,musicOn=false,noteIndex=0;
+const notes=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,587.33,659.25,523.25];
+function playNote(){if(!audio||!musicOn)return;const osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=notes[noteIndex++%notes.length];gain.gain.setValueAtTime(.0001,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.055,audio.currentTime+.04);gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.48);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.5)}
+document.getElementById('musicBtn').addEventListener('click',async()=>{const btn=document.getElementById('musicBtn');if(!musicOn){audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')await audio.resume();musicOn=true;playNote();musicTimer=setInterval(playNote,520);btn.textContent='Ⅱ breath for some love';}else{musicOn=false;clearInterval(musicTimer);btn.textContent='♫ music from love';}});
+// A few fireworks appear on their own
+setTimeout(()=>{randomBurst();},900);setTimeout(()=>{randomBurst();},1800);setInterval(()=>{if(Math.random()>.35)randomBurst()},4200);
+</script>
+</body>
+</html>
