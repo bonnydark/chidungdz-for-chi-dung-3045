@@ -70,7 +70,7 @@
   /* Fireworks and music controls begin at the top and can be moved independently. */
   .actions{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:12;width:max-content;max-width:calc(100vw - 24px);padding:4px;gap:8px}
   .actions .btn{position:relative;z-index:13;touch-action:none;cursor:grab}
-  .actions .btn.is-dragging{cursor:grabbing}
+   .actions .btn.is-dragging{cursor:grabbing;transition:none!important;transform:none!important;user-select:none;-webkit-user-select:none}
   @media(max-width:600px){.actions{top:10px;gap:6px}.actions .btn{padding:9px 12px;font-size:11px}}
 
 </style>
@@ -142,7 +142,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-  camera.position.set(0, 4.1, 12.6);
+  camera.position.set(0, 4.1, 10.4);
   const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -154,6 +154,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   const key = new THREE.PointLight(0xffd98a,95,30); key.position.set(4,7,6); scene.add(key);
   const fill = new THREE.PointLight(0x72bfff,55,25); fill.position.set(-5,3,-4); scene.add(fill);
   const treeRoot = new THREE.Group(); scene.add(treeRoot);
+  treeRoot.scale.setScalar(1.22);
   const tree = new THREE.Group(); treeRoot.add(tree);
   const gifts = new THREE.Group(); treeRoot.add(gifts);
   const gold = new THREE.MeshStandardMaterial({color:0xf4cf72,metalness:.75,roughness:.22,emissive:0x6b3e08,emissiveIntensity:.28});
@@ -265,7 +266,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   const floor=new THREE.Mesh(new THREE.CircleGeometry(2.75,48),new THREE.MeshBasicMaterial({color:0x9bc9e8,transparent:true,opacity:.055}));
   floor.rotation.x=-Math.PI/2;floor.position.y=.015;treeRoot.add(floor);
 
-  let targetRotation=0,velocity=0,dragging=false,lastX=0,lastTime=0,elapsed=0,raf=0;
+  let targetRotation=0,velocity=0,dragging=false,lastX=0,lastY=0,lastTime=0,elapsed=0,raf=0;
+  let targetTilt=0;
   let zoomDistance=camera.position.z, pinchStart=0, pinchZoomStart=zoomDistance;
   const activePointers=new Map();
   const clampZoom=()=>{zoomDistance=THREE.MathUtils.clamp(zoomDistance,7.2,24);camera.position.z=zoomDistance;camera.updateProjectionMatrix()};
@@ -282,7 +284,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     view.setPointerCapture(e.pointerId);
     if(activePointers.size===2){dragging=false;pinchStart=pointerGap();pinchZoomStart=zoomDistance;return}
-    if(activePointers.size===1){dragging=true;lastX=e.clientX;lastTime=performance.now();velocity=0}
+    if(activePointers.size===1){dragging=true;lastX=e.clientX;lastY=e.clientY;lastTime=performance.now();velocity=0}
   });
   view.addEventListener('pointermove',e=>{
     if(!activePointers.has(e.pointerId))return;
@@ -293,15 +295,17 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       return;
     }
     if(!dragging)return;
-    const now=performance.now(),dt=Math.max(1,now-lastTime),dx=e.clientX-lastX;
-    targetRotation+=dx*.009;velocity=(dx/dt)*.012;lastX=e.clientX;lastTime=now;
+    const now=performance.now(),dt=Math.max(1,now-lastTime),dx=e.clientX-lastX,dy=e.clientY-lastY;
+    targetRotation+=dx*.009;velocity=(dx/dt)*.012;
+    targetTilt=THREE.MathUtils.clamp(targetTilt+dy*.006,-.85,.85);
+    lastX=e.clientX;lastY=e.clientY;lastTime=now;
   });
   const endDrag=e=>{
     activePointers.delete(e.pointerId);
     dragging=false;
     if(activePointers.size===1){
       const remaining=[...activePointers.values()][0];
-      lastX=remaining.x;lastTime=performance.now();pinchStart=0;
+      lastX=remaining.x;lastY=remaining.y;lastTime=performance.now();pinchStart=0;
     }else if(activePointers.size===0){pinchStart=0}
   };
   view.addEventListener('pointerup',endDrag);view.addEventListener('pointercancel',endDrag);view.addEventListener('lostpointercapture',endDrag);
@@ -318,6 +322,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     const dt=Math.min(clock.getDelta(),.05);elapsed+=dt;
     if(!dragging){targetRotation+=velocity;velocity*=Math.pow(.94,dt*60);if(Math.abs(velocity)<.00002)velocity=0}
     treeRoot.rotation.y+=(targetRotation-treeRoot.rotation.y)*Math.min(1,dt*8);
+    treeRoot.rotation.x+=(targetTilt-treeRoot.rotation.x)*Math.min(1,dt*8);
     tree.rotation.y=0;
     tiers.forEach(({mesh,delay})=>{const p=THREE.MathUtils.clamp((elapsed-delay)/1.05,0,1);const ease=1-Math.pow(1-p,3);mesh.scale.set(ease,ease,ease)});
     tree.children.forEach(child=>{if(child.userData.growDelay!==undefined){const p=THREE.MathUtils.clamp((elapsed-child.userData.growDelay)/1.05,0,1);child.scale.setScalar(Math.max(.001,1-Math.pow(1-p,3)))}});
@@ -337,7 +342,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 })();
 
 
-  // Each action button has its own drag handle; the group itself stays independently movable.
+  // Drag each button with pointer coordinates; disable CSS transitions while moving.
   document.querySelectorAll('.actions .btn').forEach(button=>{
     button.classList.add('drag-handle');
     button.setAttribute('title','Giữ nút và kéo đến vị trí bất kỳ');
@@ -351,15 +356,15 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     button.addEventListener('pointermove',e=>{
       if(!button.hasPointerCapture(e.pointerId))return;
       const dx=e.clientX-sx,dy=e.clientY-sy;
-      if(!moved&&Math.hypot(dx,dy)<4)return;
+      if(!moved&&Math.hypot(dx,dy)<3)return;
       if(!moved){
         moved=true;button.classList.add('is-dragging');
         button.style.position='fixed';button.style.margin='0';button.style.transform='none';
-        button.style.left=ox+'px';button.style.top=oy+'px';button.style.zIndex='20';
+        button.style.transition='none';button.style.left=ox+'px';button.style.top=oy+'px';button.style.zIndex='20';
       }
       const maxX=Math.max(0,innerWidth-button.offsetWidth),maxY=Math.max(0,innerHeight-button.offsetHeight);
-      button.style.left=Math.max(0,Math.min(maxX,ox+dx))+'px';
-      button.style.top=Math.max(0,Math.min(maxY,oy+dy))+'px';
+      button.style.left=Math.round(Math.max(0,Math.min(maxX,ox+dx)))+'px';
+      button.style.top=Math.round(Math.max(0,Math.min(maxY,oy+dy)))+'px';
     });
     const finish=()=>{
       if(moved)suppressClick=true;
