@@ -37,6 +37,35 @@
   .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.btn{border:1px solid #e9d18d88;background:#ffffff10;color:#fff4d5;padding:12px 19px;border-radius:30px;font:13px Arial,sans-serif;letter-spacing:.4px;cursor:pointer;backdrop-filter:blur(8px);transition:.25s}.btn:hover{background:#e8c9792b;transform:translateY(-2px);box-shadow:0 5px 22px #e8c97922}.footer{margin-top:28px;font:11px Arial,sans-serif;letter-spacing:2px;color:#a9c0d6;opacity:.7}
   .hint{font:11px Arial,sans-serif;color:#aac1d8;margin-top:10px;opacity:.75}
   @media(max-width:480px){main{padding-top:35px}.scene{height:390px;transform:scale(.9);transform-origin:top center;margin-bottom:-35px}.message p{font-size:14px}}
+
+  /* Full-screen tree stage and draggable greeting controls */
+  html,body{width:100%;height:100%;min-height:100%;overflow:hidden}
+  main{position:fixed;inset:0;z-index:3;width:100%;height:100vh;height:100dvh;min-height:0;padding:22px 18px 18px;justify-content:space-between;gap:8px;pointer-events:none}
+  main>*{pointer-events:auto}
+  .scene{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;margin:0;z-index:1;transform:none;display:block}
+  #tree3d{position:absolute;inset:0;width:100%;height:100%;z-index:1;cursor:grab;touch-action:none;outline:none}
+  #tree3d:active{cursor:grabbing}
+  #tree3d canvas{display:block;width:100%;height:100%}
+  .glow{width:70vw;height:70vw;max-width:720px;max-height:720px;bottom:-10%;left:50%;transform:translateX(-50%);z-index:0}
+  .eyebrow,h1,.subtitle,.message,.actions,.hint,.footer{position:relative;z-index:4;text-shadow:0 2px 14px #020916aa}
+  h1{font-size:clamp(32px,6vw,66px)}
+  .message{margin:0 auto 0;max-width:min(590px,90vw);padding:10px 16px;border-radius:18px;background:#06132635;backdrop-filter:blur(3px)}
+  .actions{margin-top:0}
+  .footer{margin-top:0}
+  .drag-handle{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+  .drag-handle.is-dragging{cursor:grabbing}
+  @media(max-width:600px){
+    main{padding:18px 12px 12px}
+    .eyebrow{font-size:9px;letter-spacing:3px}
+    .subtitle{font-size:11px;margin:4px 0}
+    .message{padding:8px 12px}
+    .message p{font-size:13px;line-height:1.45}
+    .message h2{font-size:20px;margin-bottom:5px}
+    .btn{padding:10px 15px;font-size:12px}
+    .hint{font-size:10px;margin-top:-3px}
+    .footer{font-size:9px;letter-spacing:1.5px}
+  }
+
 </style>
 </head>
 <body>
@@ -230,14 +259,49 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   floor.rotation.x=-Math.PI/2;floor.position.y=.015;treeRoot.add(floor);
 
   let targetRotation=0,velocity=0,dragging=false,lastX=0,lastTime=0,elapsed=0,raf=0;
-  view.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastTime=performance.now();velocity=0;view.setPointerCapture(e.pointerId)});
-  view.addEventListener('pointermove',e=>{if(!dragging)return;const now=performance.now(),dt=Math.max(1,now-lastTime);const dx=e.clientX-lastX;targetRotation+=dx*.009;velocity=(dx/dt)*.012;lastX=e.clientX;lastTime=now});
-  const endDrag=()=>{dragging=false};
+  let zoomDistance=camera.position.z, pinchStart=0, pinchZoomStart=zoomDistance;
+  const activePointers=new Map();
+  const clampZoom=()=>{zoomDistance=THREE.MathUtils.clamp(zoomDistance,7.2,24);camera.position.z=zoomDistance;camera.updateProjectionMatrix()};
+  view.addEventListener('wheel',e=>{
+    e.preventDefault();
+    zoomDistance+=e.deltaY*.012;
+    clampZoom();
+  },{passive:false});
+  const pointerGap=()=>{
+    const pts=[...activePointers.values()];
+    return pts.length<2?0:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+  };
+  view.addEventListener('pointerdown',e=>{
+    activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    view.setPointerCapture(e.pointerId);
+    if(activePointers.size===2){dragging=false;pinchStart=pointerGap();pinchZoomStart=zoomDistance;return}
+    if(activePointers.size===1){dragging=true;lastX=e.clientX;lastTime=performance.now();velocity=0}
+  });
+  view.addEventListener('pointermove',e=>{
+    if(!activePointers.has(e.pointerId))return;
+    activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(activePointers.size>=2){
+      const gap=pointerGap();
+      if(pinchStart>0&&gap>0){zoomDistance=pinchZoomStart*(pinchStart/gap);clampZoom()}
+      return;
+    }
+    if(!dragging)return;
+    const now=performance.now(),dt=Math.max(1,now-lastTime),dx=e.clientX-lastX;
+    targetRotation+=dx*.009;velocity=(dx/dt)*.012;lastX=e.clientX;lastTime=now;
+  });
+  const endDrag=e=>{
+    activePointers.delete(e.pointerId);
+    dragging=false;
+    if(activePointers.size===1){
+      const remaining=[...activePointers.values()][0];
+      lastX=remaining.x;lastTime=performance.now();pinchStart=0;
+    }else if(activePointers.size===0){pinchStart=0}
+  };
   view.addEventListener('pointerup',endDrag);view.addEventListener('pointercancel',endDrag);view.addEventListener('lostpointercapture',endDrag);
 
   function resize(){
     const w=Math.max(1,view.clientWidth),h=Math.max(1,view.clientHeight);
-    renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.z=window.innerWidth<520?14.2:12.6;camera.updateProjectionMatrix();
+    renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.z=zoomDistance;camera.updateProjectionMatrix();
   }
   const ro=new ResizeObserver(resize);ro.observe(view);resize();
 
@@ -264,6 +328,37 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf)}else{clock.getDelta();render()}});
   window.addEventListener('pagehide',()=>{cancelAnimationFrame(raf);ro.disconnect();renderer.dispose();helixGeo.dispose();});
 })();
+
+  // Let the greeting, message, buttons and footer be repositioned by dragging.
+  const movable=[...document.querySelectorAll('main>.eyebrow,main>h1,main>.subtitle,main>.message,main>.actions,main>.hint,main>.footer')];
+  movable.forEach((el,index)=>{
+    el.classList.add('drag-handle');
+    el.setAttribute('title','Giữ và kéo để di chuyển');
+    let startX=0,startY=0,originX=0,originY=0,moved=false;
+    el.addEventListener('pointerdown',e=>{
+      if(e.target.closest('button'))return;
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      const r=el.getBoundingClientRect();
+      startX=e.clientX;startY=e.clientY;originX=r.left;originY=r.top;moved=false;
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove',e=>{
+      if(!el.hasPointerCapture(e.pointerId))return;
+      const dx=e.clientX-startX,dy=e.clientY-startY;
+      if(!moved&&Math.hypot(dx,dy)<3)return;
+      if(!moved){
+        moved=true;el.classList.add('is-dragging');
+        el.style.position='fixed';el.style.margin='0';el.style.transform='none';
+        el.style.left=originX+'px';el.style.top=originY+'px';el.style.width=el.offsetWidth+'px';
+      }
+      const maxX=Math.max(0,innerWidth-el.offsetWidth),maxY=Math.max(0,innerHeight-el.offsetHeight);
+      el.style.left=Math.max(0,Math.min(maxX,originX+dx))+'px';
+      el.style.top=Math.max(0,Math.min(maxY,originY+dy))+'px';
+    });
+    const stop=()=>el.classList.remove('is-dragging');
+    el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);
+  });
+
 </script>
 </body>
 </html>
