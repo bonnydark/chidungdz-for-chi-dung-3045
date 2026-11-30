@@ -66,6 +66,13 @@
     .footer{font-size:9px;letter-spacing:1.5px}
   }
 
+
+  /* Fireworks and music controls begin at the top and can be moved independently. */
+  .actions{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:12;width:max-content;max-width:calc(100vw - 24px);padding:4px;gap:8px}
+  .actions .btn{position:relative;z-index:13;touch-action:none;cursor:grab}
+  .actions .btn.is-dragging{cursor:grabbing}
+  @media(max-width:600px){.actions{top:10px;gap:6px}.actions .btn{padding:9px 12px;font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -328,6 +335,42 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf)}else{clock.getDelta();render()}});
   window.addEventListener('pagehide',()=>{cancelAnimationFrame(raf);ro.disconnect();renderer.dispose();helixGeo.dispose();});
 })();
+
+
+  // Each action button has its own drag handle; the group itself stays independently movable.
+  document.querySelectorAll('.actions .btn').forEach(button=>{
+    button.classList.add('drag-handle');
+    button.setAttribute('title','Giữ nút và kéo đến vị trí bất kỳ');
+    let sx=0,sy=0,ox=0,oy=0,moved=false,suppressClick=false;
+    button.addEventListener('pointerdown',e=>{
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      const r=button.getBoundingClientRect();
+      sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;moved=false;
+      button.setPointerCapture(e.pointerId);
+    });
+    button.addEventListener('pointermove',e=>{
+      if(!button.hasPointerCapture(e.pointerId))return;
+      const dx=e.clientX-sx,dy=e.clientY-sy;
+      if(!moved&&Math.hypot(dx,dy)<4)return;
+      if(!moved){
+        moved=true;button.classList.add('is-dragging');
+        button.style.position='fixed';button.style.margin='0';button.style.transform='none';
+        button.style.left=ox+'px';button.style.top=oy+'px';button.style.zIndex='20';
+      }
+      const maxX=Math.max(0,innerWidth-button.offsetWidth),maxY=Math.max(0,innerHeight-button.offsetHeight);
+      button.style.left=Math.max(0,Math.min(maxX,ox+dx))+'px';
+      button.style.top=Math.max(0,Math.min(maxY,oy+dy))+'px';
+    });
+    const finish=()=>{
+      if(moved)suppressClick=true;
+      button.classList.remove('is-dragging');
+    };
+    button.addEventListener('pointerup',finish);
+    button.addEventListener('pointercancel',finish);
+    button.addEventListener('click',e=>{
+      if(suppressClick){e.preventDefault();e.stopImmediatePropagation();suppressClick=false}
+    },true);
+  });
 
   // Let the greeting, message, buttons and footer be repositioned by dragging.
   const movable=[...document.querySelectorAll('main>.eyebrow,main>h1,main>.subtitle,main>.message,main>.actions,main>.hint,main>.footer')];
