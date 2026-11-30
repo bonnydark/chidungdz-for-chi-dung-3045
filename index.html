@@ -351,6 +351,12 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       if(e.pointerType==='mouse'&&e.button!==0)return;
       const r=button.getBoundingClientRect();
       sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;moved=false;
+      // Move the button out of the transformed .actions parent so fixed coordinates
+      // are measured from the actual viewport, not from the parent's transform.
+      button.style.position='fixed';button.style.left=ox+'px';button.style.top=oy+'px';
+      button.style.margin='0';button.style.transform='none';button.style.transition='none';
+      button.style.zIndex='30';
+      document.body.appendChild(button);
       button.setPointerCapture(e.pointerId);
     });
     button.addEventListener('pointermove',e=>{
