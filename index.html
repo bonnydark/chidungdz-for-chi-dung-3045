@@ -196,32 +196,11 @@ function animate(){ctx.clearRect(0,0,innerWidth,innerHeight);
   particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.993;p.vy*=.993;p.life--;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;requestAnimationFrame(animate)}
 animate();
 function randomBurst(){launchFirework(innerWidth*(.15+Math.random()*.7),innerHeight*(.12+Math.random()*.42))}
-// Try autoplaying the official YouTube audio. Browsers may require a user gesture.
-let musicFrame=null,musicStarted=false;
-function startChristmasSong(retry=false){
-  if(musicStarted&&!retry)return;
-  if(musicFrame){musicFrame.remove();musicFrame=null;}
-  musicStarted=false;
-  musicFrame=document.createElement('iframe');
-  musicFrame.title='Cưới Đi - 2T x ChangC';
-  musicFrame.src='https://www.youtube-nocookie.com/embed/BkXPmNLGXEw?autoplay=1&playsinline=1&controls=0&rel=0';
-  musicFrame.allow='autoplay; encrypted-media';
-  musicFrame.tabIndex=-1;
-  musicFrame.setAttribute('aria-hidden','true');
-  musicFrame.style.cssText='position:fixed;width:200px;height:200px;left:-220px;bottom:-220px;opacity:.001;pointer-events:none;border:0';
-  document.body.appendChild(musicFrame);
-  musicStarted=true;
-}
-startChristmasSong();
-// If the browser blocks audible autoplay, retry silently in the background on the
-// visitor's first real interaction. No separate music button is shown.
-function unlockChristmasMusic(){
-  startChristmasSong(true);
-  document.removeEventListener('pointerdown',unlockChristmasMusic);
-  document.removeEventListener('keydown',unlockChristmasMusic);
-}
-document.addEventListener('pointerdown',unlockChristmasMusic,{once:true});
-document.addEventListener('keydown',unlockChristmasMusic,{once:true});
+// Play the MP3 hosted in this GitHub repository after the visitor opens the gift.
+const christmasMusic=new Audio('https://raw.githubusercontent.com/bonnydark/chidungdz-for-chi-dung-3045/main/2T%20-%20C%C6%AF%E1%BB%9AI%20%C4%90I%20x%20ChangC%20(%20Prod.%20So%20Hi%20x%20Flowz%20)%20Audio%20Ch%C6%B0a%20T%E1%BB%ABng%20M%E1%BA%B7c%20V%C3%A1y%20C%C6%B0%E1%BB%9Bi%20(mp3cut.net).mp3');
+christmasMusic.loop=true;
+christmasMusic.preload='auto';
+christmasMusic.volume=0.85;
 // Automatic fireworks: launch three rockets every second
 function launchFireworkShow(){for(let i=0;i<3;i++){const x=innerWidth*(.12+Math.random()*.76);const y=innerHeight*(.12+Math.random()*.34);launchFirework(x,y)}}
 launchFireworkShow();
@@ -533,6 +512,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     if(suppressGiftClick){e.preventDefault();e.stopImmediatePropagation();suppressGiftClick=false;return;}
   },true);
   giftBox.addEventListener('click',()=>{
+    if(christmasMusic.paused){christmasMusic.play().catch(err=>console.warn('Không thể phát nhạc:',err));}
     giftStage.classList.remove('minimized');
     giftBox.classList.add('opening');
     setTimeout(()=>{
