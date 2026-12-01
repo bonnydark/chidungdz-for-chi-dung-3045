@@ -185,17 +185,22 @@ for(let i=0;i<75;i++){const f=document.createElement('span');f.className='flake'
 const lights=document.getElementById('treeLights');
 for(let i=0;i<28;i++){const l=document.createElement('i');l.className='light';l.style.left=(18+Math.random()*64)+'%';l.style.top=(Math.random()*88)+'%';lights.appendChild(l)}
 // Fireworks canvas
-const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d');let W,H,particles=[];
+const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d');let W,H,particles=[],rockets=[];
 function resize(){W=canvas.width=innerWidth*devicePixelRatio;H=canvas.height=innerHeight*devicePixelRatio;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
 resize();addEventListener('resize',resize);
-function burst(x,y){const colors=['#ffd36e','#ff6b8b','#83dcff','#c5a2ff','#a5f2b1','#fff1c1'];for(let i=0;i<82;i++){const a=Math.PI*2*i/82+Math.random()*.08,s=2.2+Math.random()*5.2;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:48+Math.random()*16,max:64,color:colors[Math.floor(Math.random()*colors.length)],size:1.2+Math.random()*2.1})}}
-function animate(){ctx.clearRect(0,0,innerWidth,innerHeight);particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.025;p.vx*=.992;p.vy*=.992;p.life--;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;requestAnimationFrame(animate)}animate();
-function randomBurst(){burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.12+Math.random()*.42))}
+const fireworkColors=['#ffd36e','#ff6b8b','#83dcff','#c5a2ff','#a5f2b1','#fff1c1'];
+function burst(x,y){const count=142;for(let i=0;i<count;i++){const a=Math.PI*2*i/count+Math.random()*.045,s=2.4+Math.random()*6.1;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:58+Math.random()*24,max:82,color:fireworkColors[Math.floor(Math.random()*fireworkColors.length)],size:1.35+Math.random()*2.35})}}
+function launchFirework(x,targetY){const startY=innerHeight+12;rockets.push({x,y:startY,targetY,vy:-(5.8+Math.random()*1.1),gravity:.035,trail:[]})}
+function animate(){ctx.clearRect(0,0,innerWidth,innerHeight);
+  rockets=rockets.filter(r=>{r.trail.push({x:r.x,y:r.y});if(r.trail.length>9)r.trail.shift();r.y+=r.vy;r.vy+=r.gravity;
+    ctx.beginPath();for(let i=0;i<r.trail.length;i++){const t=r.trail[i];if(i===0)ctx.moveTo(t.x,t.y);else ctx.lineTo(t.x,t.y)}ctx.strokeStyle='rgba(255,225,160,.55)';ctx.lineWidth=2.4;ctx.stroke();
+    ctx.beginPath();ctx.arc(r.x,r.y,3,0,Math.PI*2);ctx.fillStyle='#fff5cf';ctx.fill();
+    if(r.y<=r.targetY||r.vy>=-0.5){burst(r.x,r.y);return false}return true});
+  particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.993;p.vy*=.993;p.life--;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;requestAnimationFrame(animate)}
+animate();
+function randomBurst(){launchFirework(innerWidth*(.15+Math.random()*.7),innerHeight*(.12+Math.random()*.42))}
 document.getElementById('fireworksBtn').addEventListener('click',()=>{
-  // Fire three separate shells immediately instead of scheduling delayed bursts.
-  burst(innerWidth*.28,innerHeight*.28);
-  burst(innerWidth*.5,innerHeight*.19);
-  burst(innerWidth*.73,innerHeight*.3);
+  launchFirework(innerWidth*(.28+Math.random()*.44),innerHeight*(.16+Math.random()*.2));
 });
 // Try autoplaying the official YouTube audio. Browsers may require a user gesture.
 let musicFrame=null,musicStarted=false;
