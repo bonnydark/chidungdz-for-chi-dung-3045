@@ -73,6 +73,51 @@
    .actions .btn.is-dragging{cursor:grabbing;transition:none!important;transform:none!important;user-select:none;-webkit-user-select:none}
   @media(max-width:600px){.actions{top:10px;gap:6px}.actions .btn{padding:9px 12px;font-size:11px}}
 
+
+  /* Gift reveal and draggable Christmas greeting card */
+  .gift-stage{position:fixed;left:50%;top:67%;transform:translate(-50%,-50%);z-index:16;pointer-events:none}
+  .gift-box{position:relative;width:142px;height:145px;border:0;background:none;cursor:pointer;pointer-events:auto;filter:drop-shadow(0 14px 22px #0009);animation:gift-float 2.7s ease-in-out infinite}
+  @keyframes gift-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-9px) rotate(1deg)}}
+  .gift-body{position:absolute;left:15px;bottom:8px;width:112px;height:83px;border-radius:5px 5px 10px 10px;background:linear-gradient(120deg,#a51f3b,#d83e58 48%,#8b1733);box-shadow:inset 0 0 0 2px #ffb9a766, inset -10px 0 18px #5b0d2b66}
+  .gift-ribbon,.gift-ribbon-vertical{position:absolute;background:linear-gradient(90deg,#f8d77b,#fff0b1,#d9a744);box-shadow:0 0 10px #ffdf8a66}
+  .gift-ribbon{left:0;right:0;top:31px;height:14px}
+  .gift-ribbon-vertical{top:0;bottom:0;left:48px;width:16px}
+  .gift-lid{position:absolute;left:8px;top:36px;width:126px;height:26px;border-radius:5px;background:linear-gradient(110deg,#c32c4a,#f0526b 50%,#a21b3b);z-index:2;box-shadow:0 4px 7px #0005;transform-origin:15% 90%;transition:transform .85s cubic-bezier(.2,.8,.2,1)}
+  .gift-lid:after{content:"";position:absolute;left:54px;top:0;bottom:0;width:17px;background:linear-gradient(90deg,#d9a744,#fff0b1,#f8d77b)}
+  .gift-bow{position:absolute;top:-23px;width:35px;height:27px;border:7px solid #f8d77b;border-radius:70% 70% 15% 70%;filter:drop-shadow(0 0 5px #ffdf8a)}
+  .bow-left{left:33px;transform:rotate(28deg)}
+  .bow-right{right:31px;transform:scaleX(-1) rotate(28deg)}
+  .gift-knot{position:absolute;z-index:3;left:58px;top:-5px;width:15px;height:15px;border-radius:50%;background:#fff0b1;box-shadow:0 0 9px #ffe9a6}
+  .gift-prompt{position:absolute;top:151px;left:50%;width:220px;transform:translateX(-50%);font:12px Arial,sans-serif;letter-spacing:.5px;color:#ffe8b0;text-shadow:0 2px 10px #000;white-space:nowrap}
+  .gift-sparkle{position:absolute;top:0;right:2px;color:#ffe9a6;font-size:24px;text-shadow:0 0 15px #ffe28b;animation:twinkle 1.2s infinite alternate}
+  .gift-box.opening{animation:gift-pop .75s ease forwards}
+  .gift-box.opening .gift-lid{transform:translate(-5px,-65px) rotate(-24deg)}
+  .gift-box.opening .gift-body{animation:gift-flash .7s ease}
+  @keyframes gift-pop{50%{transform:translateY(-25px) scale(1.13)}100%{transform:translateY(15px) scale(.2);opacity:0}}
+  @keyframes gift-flash{50%{filter:brightness(1.9)}}
+  .card-backdrop{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#02081788;backdrop-filter:blur(5px);opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s;pointer-events:none}
+  .card-backdrop.show{opacity:1;visibility:visible;pointer-events:auto}
+  .love-card{position:relative;width:min(520px,calc(100vw - 30px));height:min(620px,calc(100dvh - 70px));min-height:390px;perspective:1400px;transform:translateY(80px) scale(.45);opacity:0;transition:transform .8s cubic-bezier(.18,.85,.25,1),opacity .5s;filter:drop-shadow(0 24px 40px #0009);touch-action:pan-y}
+  .card-backdrop.show .love-card{transform:translateY(0) scale(1);opacity:1}
+  .card-paper{position:absolute;inset:0;background:linear-gradient(135deg,#fff9e9,#fff1d2);border:1px solid #e4c78c;border-radius:12px;color:#5b2c36;overflow:auto;box-shadow:inset 0 0 35px #e8c98b55}
+  .card-paper-inner{padding:40px 34px 48px;text-align:center;font-family:Georgia,serif}
+  .card-heading{font-size:clamp(21px,4vw,28px);line-height:1.3;color:#a52b46;margin-bottom:18px}
+  .card-paper p{font:15px/1.75 Georgia,serif;color:#593c3b;text-align:left;margin:0}
+  .card-sign{margin-top:22px;color:#a52b46;font-size:19px;font-style:italic}
+  .card-cover{position:absolute;inset:0;z-index:3;transform-style:preserve-3d;transform-origin:left center;transition:transform 1.25s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+  .card-backdrop.show .card-cover{transform:rotateY(-168deg);transition-delay:.75s}
+  .cover-front,.cover-inside{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;backface-visibility:hidden}
+  .cover-front{background:radial-gradient(circle at 50% 40%,#fff0c5,#e9b96e 75%,#bd784c);border:5px double #fff0c5;color:#713346;box-shadow:inset 0 0 35px #9b4a3d33}
+  .cover-holly{font-size:28px;color:#fff8dc;letter-spacing:12px}
+  .cover-title{font:clamp(34px,7vw,52px)/1.1 Georgia,serif;text-align:center;color:#8c2340;text-shadow:0 2px #fff8;margin:24px 0}
+  .cover-heart{font-size:38px}
+  .cover-small{font:10px Arial,sans-serif;letter-spacing:3px;margin-top:25px;color:#74404a}
+  .cover-inside{transform:rotateY(180deg);background:#f7e4bc;border:1px solid #e4c78c;color:#9c3b50;font:italic 25px Georgia,serif}
+  .card-drag-handle{position:absolute;z-index:8;bottom:9px;left:50%;transform:translateX(-50%);padding:7px 13px;border-radius:20px;background:#7d334a;color:#fff1d6;font:9px Arial,sans-serif;letter-spacing:1.4px;cursor:grab;touch-action:none;white-space:nowrap;box-shadow:0 2px 9px #0003}
+  .card-drag-handle:active{cursor:grabbing}
+  .card-close{position:absolute;z-index:9;right:10px;top:10px;width:32px;height:32px;border:0;border-radius:50%;background:#7d334a;color:#fff;font-size:22px;cursor:pointer}
+  @media(max-width:600px){.gift-stage{top:68%}.gift-box{transform:scale(.9)}.love-card{width:calc(100vw - 24px);height:min(590px,calc(100dvh - 45px));min-height:360px}.card-paper-inner{padding:35px 22px 48px}.card-paper p{font-size:13px;line-height:1.65}.card-heading{font-size:22px}.card-close{right:7px;top:7px}}
+
 </style>
 </head>
 <body>
@@ -91,13 +136,38 @@
       <div class="tree-lights" id="treeLights"></div><div class="trunk"></div>
     </div>
   </section>
-  <section class="message">
-    <h2>Điều ước mùa Giáng Sinh ✨</h2>
-    <p>Merry Christmas bạn iuuu 🎄❤️ Chúc bạn iuuu có một mùa Giáng Sinh thật vui vẻ, ấm áp và ngập tràn hạnh phúc nhaaa. Mong bạn luôn mạnh khỏe, bình an, gặp thật nhiều điều may mắn và lúc nào cũng giữ được nụ cười trên môi. Cảm ơn bạn vì đã xuất hiện trong cuộc sống của tui, cảm ơn vì đã cùng tui tạo nên những kỷ niệm thật đẹp. Tui mong rằng không chỉ mùa Giáng Sinh này mà thật nhiều mùa Giáng Sinh sau nữa, chúng ta vẫn sẽ có nhau, vẫn cùng nhau cười, cùng nhau chia sẻ mọi điều trong cuộc sống. Tui không cần món quà Giáng Sinh nào quá lớn lao, vì có bạn bên cạnh đã là món quà tuyệt vời nhất rồi. Thương bạn iuuu nhiều lắmmmm 🥺💗🎅🏻</p>
-  </section>
   <div class="actions">
     <button class="btn" id="fireworksBtn">✦ Bắn pháo hoa</button>
-    <button class="btn" id="musicBtn">♫ Music from love</button>
+  </div>
+  <div class="gift-stage" id="giftStage">
+    <button class="gift-box" id="giftBox" aria-label="Mở món quà Giáng Sinh">
+      <span class="gift-sparkle">✦</span>
+      <span class="gift-lid"><i class="gift-bow bow-left"></i><i class="gift-bow bow-right"></i><i class="gift-knot"></i></span>
+      <span class="gift-body"><i class="gift-ribbon"></i><i class="gift-ribbon-vertical"></i></span>
+      <span class="gift-prompt">Chạm vào chiếc nơ nhé 💝</span>
+    </button>
+  </div>
+  <div class="card-backdrop" id="cardBackdrop" aria-hidden="true">
+    <article class="love-card" id="loveCard">
+      <div class="card-cover" id="cardCover">
+        <div class="cover-front">
+          <div class="cover-holly">❄ ✦ ❄</div>
+          <div class="cover-title">A little<br>Christmas gift</div>
+          <div class="cover-heart">❤️</div>
+          <div class="cover-small">MỞ THIỆP RA NHA</div>
+        </div>
+        <div class="cover-inside">Merry Christmas 🎄</div>
+      </div>
+      <div class="card-paper">
+        <div class="card-paper-inner">
+          <div class="card-heading">Merry Christmas bạn iuuu 🎄❤️</div>
+          <p>Merry Christmas bạn iuuu 🎄❤️ Chúc bạn iuuu có một mùa Giáng Sinh thật vui vẻ, ấm áp và ngập tràn hạnh phúc nhaaa. Mong bạn luôn mạnh khỏe, bình an, gặp thật nhiều điều may mắn và lúc nào cũng giữ được nụ cười trên môi. Cảm ơn bạn vì đã xuất hiện trong cuộc sống của tui, cảm ơn vì đã cùng tui tạo nên những kỷ niệm thật đẹp. Tui mong rằng không chỉ mùa Giáng Sinh này mà thật nhiều mùa Giáng Sinh sau nữa, chúng ta vẫn sẽ có nhau, vẫn cùng nhau cười, cùng nhau chia sẻ mọi điều trong cuộc sống. Tui không cần món quà Giáng Sinh nào quá lớn lao, vì có bạn bên cạnh đã là món quà tuyệt vời nhất rồi. Thương bạn iuuu nhiều lắmmmm 🥺💗🎅🏻</p>
+          <div class="card-sign">Thương bạn thật nhiều 💗</div>
+        </div>
+      </div>
+      <div class="card-drag-handle" id="cardDragHandle" title="Giữ để kéo tấm thiệp">✥ &nbsp; GIỮ ĐÂY ĐỂ DI CHUYỂN</div>
+      <button class="card-close" id="cardClose" aria-label="Đóng thiệp">×</button>
+    </article>
   </div>
   <div class="hint">Nhấn “Bắn pháo hoa” để thắp sáng bầu trời đêm</div>
   <div class="footer">MADE WITH ✦ My Love For You</div>
@@ -117,26 +187,21 @@ function burst(x,y){const colors=['#ffd36e','#ff6b8b','#83dcff','#c5a2ff','#a5f2
 function animate(){ctx.clearRect(0,0,innerWidth,innerHeight);particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.99;p.vy*=.99;p.life--;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.shadowBlur=12;ctx.shadowColor=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;ctx.shadowBlur=0;requestAnimationFrame(animate)}animate();
 function randomBurst(){burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.12+Math.random()*.42))}
 document.getElementById('fireworksBtn').addEventListener('click',()=>{randomBurst();setTimeout(randomBurst,350);setTimeout(randomBurst,700)});
-// Play the requested song through its YouTube-embedded player.
-let musicOn=false,musicFrame=null;
-document.getElementById('musicBtn').addEventListener('click',()=>{
-  const btn=document.getElementById('musicBtn');
-  if(!musicOn){
-    musicFrame=document.createElement('iframe');
-    musicFrame.title='Cưới Đi - 2T x ChangC';
-    musicFrame.src='https://www.youtube-nocookie.com/embed/9nKncN5SMmM?autoplay=1&playsinline=1&rel=0';
-    musicFrame.allow='autoplay; encrypted-media; picture-in-picture';
-    musicFrame.allowFullscreen=true;
-    musicFrame.style.cssText='position:fixed;width:min(240px,45vw);height:135px;right:12px;bottom:12px;border:1px solid #e9d18d88;border-radius:12px;z-index:50;background:#061326';
-    document.body.appendChild(musicFrame);
-    musicOn=true;
-    btn.textContent='Ⅱ Tắt nhạc Cưới Đi';
-  }else{
-    if(musicFrame){musicFrame.remove();musicFrame=null;}
-    musicOn=false;
-    btn.textContent='♫ Music from love';
-  }
-});
+// Try autoplaying the official YouTube audio. Browsers may require a user gesture.
+let musicFrame=null,musicStarted=false;
+function startChristmasSong(){
+  if(musicStarted)return;
+  musicFrame=document.createElement('iframe');
+  musicFrame.title='Cưới Đi - 2T x ChangC';
+  musicFrame.src='https://www.youtube-nocookie.com/embed/BkXPmNLGXEw?autoplay=1&playsinline=1&controls=0&rel=0';
+  musicFrame.allow='autoplay; encrypted-media';
+  musicFrame.tabIndex=-1;
+  musicFrame.setAttribute('aria-hidden','true');
+  musicFrame.style.cssText='position:fixed;width:1px;height:1px;left:-10px;bottom:-10px;opacity:.01;pointer-events:none;border:0';
+  document.body.appendChild(musicFrame);
+  musicStarted=true;
+}
+startChristmasSong();
 // A few fireworks appear on their own
 setTimeout(()=>{randomBurst();},900);setTimeout(()=>{randomBurst();},1800);setInterval(()=>{if(Math.random()>.35)randomBurst()},4200);
 </script>
@@ -397,6 +462,39 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       if(suppressClick){e.preventDefault();e.stopImmediatePropagation();suppressClick=false}
     },true);
   });
+
+
+  // Gift opens into a pop-out folding card; the card can be dragged by its handle.
+  const giftBox=document.getElementById('giftBox');
+  const backdrop=document.getElementById('cardBackdrop');
+  const card=document.getElementById('loveCard');
+  const dragHandle=document.getElementById('cardDragHandle');
+  const closeCard=()=>{backdrop.classList.remove('show');backdrop.setAttribute('aria-hidden','true');};
+  giftBox.addEventListener('click',()=>{
+    startChristmasSong();
+    giftBox.classList.add('opening');
+    setTimeout(()=>{backdrop.classList.add('show');backdrop.setAttribute('aria-hidden','false');},520);
+  });
+  document.getElementById('cardClose').addEventListener('click',closeCard);
+  backdrop.addEventListener('click',e=>{if(e.target===backdrop)closeCard()});
+  let cardDrag=null;
+  dragHandle.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    const r=card.getBoundingClientRect();
+    cardDrag={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top};
+    dragHandle.setPointerCapture(e.pointerId);
+    card.style.position='fixed';card.style.margin='0';card.style.left=r.left+'px';card.style.top=r.top+'px';
+    card.style.transform='none';
+  });
+  dragHandle.addEventListener('pointermove',e=>{
+    if(!cardDrag||cardDrag.id!==e.pointerId)return;
+    const maxX=Math.max(0,innerWidth-card.offsetWidth),maxY=Math.max(0,innerHeight-card.offsetHeight);
+    card.style.left=Math.max(0,Math.min(maxX,cardDrag.left+e.clientX-cardDrag.x))+'px';
+    card.style.top=Math.max(0,Math.min(maxY,cardDrag.top+e.clientY-cardDrag.y))+'px';
+  });
+  const endCardDrag=()=>{cardDrag=null;};
+  dragHandle.addEventListener('pointerup',endCardDrag);dragHandle.addEventListener('pointercancel',endCardDrag);
+
 
   // Let the greeting, message, buttons and footer be repositioned by dragging.
   const movable=[...document.querySelectorAll('main>.eyebrow,main>h1,main>.subtitle,main>.message,main>.actions,main>.hint,main>.footer')];
