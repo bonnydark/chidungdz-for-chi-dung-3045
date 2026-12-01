@@ -93,7 +93,7 @@
   </section>
   <section class="message">
     <h2>Điều ước mùa Giáng Sinh ✨</h2>
-    <p>you look like my lover, i alone and you alone? mind you been my girlfriend and come with me'till the end of the life and become my wife? ❤️ will u marry me? dear my lover</p>
+    <p>Merry Christmas bạn iuuu 🎄❤️ Chúc bạn iuuu có một mùa Giáng Sinh thật vui vẻ, ấm áp và ngập tràn hạnh phúc nhaaa. Mong bạn luôn mạnh khỏe, bình an, gặp thật nhiều điều may mắn và lúc nào cũng giữ được nụ cười trên môi. Cảm ơn bạn vì đã xuất hiện trong cuộc sống của tui, cảm ơn vì đã cùng tui tạo nên những kỷ niệm thật đẹp. Tui mong rằng không chỉ mùa Giáng Sinh này mà thật nhiều mùa Giáng Sinh sau nữa, chúng ta vẫn sẽ có nhau, vẫn cùng nhau cười, cùng nhau chia sẻ mọi điều trong cuộc sống. Tui không cần món quà Giáng Sinh nào quá lớn lao, vì có bạn bên cạnh đã là món quà tuyệt vời nhất rồi. Thương bạn iuuu nhiều lắmmmm 🥺💗🎅🏻</p>
   </section>
   <div class="actions">
     <button class="btn" id="fireworksBtn">✦ Bắn pháo hoa</button>
@@ -117,11 +117,26 @@ function burst(x,y){const colors=['#ffd36e','#ff6b8b','#83dcff','#c5a2ff','#a5f2
 function animate(){ctx.clearRect(0,0,innerWidth,innerHeight);particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.99;p.vy*=.99;p.life--;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.shadowBlur=12;ctx.shadowColor=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;ctx.shadowBlur=0;requestAnimationFrame(animate)}animate();
 function randomBurst(){burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.12+Math.random()*.42))}
 document.getElementById('fireworksBtn').addEventListener('click',()=>{randomBurst();setTimeout(randomBurst,350);setTimeout(randomBurst,700)});
-// A gentle original chime pattern using Web Audio (no external music files)
-let audio=null,musicTimer=null,musicOn=false,noteIndex=0;
-const notes=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,587.33,659.25,523.25];
-function playNote(){if(!audio||!musicOn)return;const osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=notes[noteIndex++%notes.length];gain.gain.setValueAtTime(.0001,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.055,audio.currentTime+.04);gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.48);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.5)}
-document.getElementById('musicBtn').addEventListener('click',async()=>{const btn=document.getElementById('musicBtn');if(!musicOn){audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')await audio.resume();musicOn=true;playNote();musicTimer=setInterval(playNote,520);btn.textContent='Ⅱ breath for some love';}else{musicOn=false;clearInterval(musicTimer);btn.textContent='♫ music from love';}});
+// Play the requested song through its YouTube-embedded player.
+let musicOn=false,musicFrame=null;
+document.getElementById('musicBtn').addEventListener('click',()=>{
+  const btn=document.getElementById('musicBtn');
+  if(!musicOn){
+    musicFrame=document.createElement('iframe');
+    musicFrame.title='Cưới Đi - 2T x ChangC';
+    musicFrame.src='https://www.youtube-nocookie.com/embed/9nKncN5SMmM?autoplay=1&playsinline=1&rel=0';
+    musicFrame.allow='autoplay; encrypted-media; picture-in-picture';
+    musicFrame.allowFullscreen=true;
+    musicFrame.style.cssText='position:fixed;width:min(240px,45vw);height:135px;right:12px;bottom:12px;border:1px solid #e9d18d88;border-radius:12px;z-index:50;background:#061326';
+    document.body.appendChild(musicFrame);
+    musicOn=true;
+    btn.textContent='Ⅱ Tắt nhạc Cưới Đi';
+  }else{
+    if(musicFrame){musicFrame.remove();musicFrame=null;}
+    musicOn=false;
+    btn.textContent='♫ Music from love';
+  }
+});
 // A few fireworks appear on their own
 setTimeout(()=>{randomBurst();},900);setTimeout(()=>{randomBurst();},1800);setInterval(()=>{if(Math.random()>.35)randomBurst()},4200);
 </script>
