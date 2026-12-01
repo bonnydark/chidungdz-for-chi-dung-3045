@@ -189,15 +189,17 @@ function randomBurst(){burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.12+
 document.getElementById('fireworksBtn').addEventListener('click',()=>{randomBurst();setTimeout(randomBurst,350);setTimeout(randomBurst,700)});
 // Try autoplaying the official YouTube audio. Browsers may require a user gesture.
 let musicFrame=null,musicStarted=false;
-function startChristmasSong(){
-  if(musicStarted)return;
+function startChristmasSong(retry=false){
+  if(musicStarted&&!retry)return;
+  if(musicFrame){musicFrame.remove();musicFrame=null;}
+  musicStarted=false;
   musicFrame=document.createElement('iframe');
   musicFrame.title='Cưới Đi - 2T x ChangC';
   musicFrame.src='https://www.youtube-nocookie.com/embed/BkXPmNLGXEw?autoplay=1&playsinline=1&controls=0&rel=0';
   musicFrame.allow='autoplay; encrypted-media';
   musicFrame.tabIndex=-1;
   musicFrame.setAttribute('aria-hidden','true');
-  musicFrame.style.cssText='position:fixed;width:1px;height:1px;left:-10px;bottom:-10px;opacity:.01;pointer-events:none;border:0';
+  musicFrame.style.cssText='position:fixed;width:200px;height:200px;left:-220px;bottom:-220px;opacity:.001;pointer-events:none;border:0';
   document.body.appendChild(musicFrame);
   musicStarted=true;
 }
@@ -471,7 +473,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   const dragHandle=document.getElementById('cardDragHandle');
   const closeCard=()=>{backdrop.classList.remove('show');backdrop.setAttribute('aria-hidden','true');};
   giftBox.addEventListener('click',()=>{
-    startChristmasSong();
+    startChristmasSong(true);
     giftBox.classList.add('opening');
     setTimeout(()=>{backdrop.classList.add('show');backdrop.setAttribute('aria-hidden','false');},520);
   });
