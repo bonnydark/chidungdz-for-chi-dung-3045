@@ -204,6 +204,15 @@ function startChristmasSong(retry=false){
   musicStarted=true;
 }
 startChristmasSong();
+// If the browser blocks audible autoplay, retry silently in the background on the
+// visitor's first real interaction. No separate music button is shown.
+function unlockChristmasMusic(){
+  startChristmasSong(true);
+  document.removeEventListener('pointerdown',unlockChristmasMusic);
+  document.removeEventListener('keydown',unlockChristmasMusic);
+}
+document.addEventListener('pointerdown',unlockChristmasMusic,{once:true});
+document.addEventListener('keydown',unlockChristmasMusic,{once:true});
 // A few fireworks appear on their own
 setTimeout(()=>{randomBurst();},900);setTimeout(()=>{randomBurst();},1800);setInterval(()=>{if(Math.random()>.35)randomBurst()},4200);
 </script>
@@ -471,11 +480,21 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   const backdrop=document.getElementById('cardBackdrop');
   const card=document.getElementById('loveCard');
   const dragHandle=document.getElementById('cardDragHandle');
-  const closeCard=()=>{backdrop.classList.remove('show');backdrop.setAttribute('aria-hidden','true');};
+  const closeCard=()=>{
+    backdrop.classList.remove('show');backdrop.setAttribute('aria-hidden','true');
+    // Restore the card and gift so the visitor can open the keepsake again.
+    setTimeout(()=>{
+      giftBox.classList.remove('opening');
+      card.removeAttribute('style');
+      cardDrag=null;
+    },500);
+  };
   giftBox.addEventListener('click',()=>{
-    startChristmasSong(true);
     giftBox.classList.add('opening');
-    setTimeout(()=>{backdrop.classList.add('show');backdrop.setAttribute('aria-hidden','false');},520);
+    setTimeout(()=>{
+      card.removeAttribute('style');
+      backdrop.classList.add('show');backdrop.setAttribute('aria-hidden','false');
+    },520);
   });
   document.getElementById('cardClose').addEventListener('click',closeCard);
   backdrop.addEventListener('click',e=>{if(e.target===backdrop)closeCard()});
