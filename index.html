@@ -141,9 +141,6 @@
       <div class="tree-lights" id="treeLights"></div><div class="trunk"></div>
     </div>
   </section>
-  <div class="actions">
-    <button class="btn" id="fireworksBtn">✦ Bắn pháo hoa</button>
-  </div>
   <div class="gift-stage" id="giftStage">
     <button class="gift-box" id="giftBox" aria-label="Mở món quà Giáng Sinh">
       <span class="gift-sparkle">✦</span>
@@ -199,9 +196,6 @@ function animate(){ctx.clearRect(0,0,innerWidth,innerHeight);
   particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.993;p.vy*=.993;p.life--;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;requestAnimationFrame(animate)}
 animate();
 function randomBurst(){launchFirework(innerWidth*(.15+Math.random()*.7),innerHeight*(.12+Math.random()*.42))}
-document.getElementById('fireworksBtn').addEventListener('click',()=>{
-  launchFirework(innerWidth*(.28+Math.random()*.44),innerHeight*(.16+Math.random()*.2));
-});
 // Try autoplaying the official YouTube audio. Browsers may require a user gesture.
 let musicFrame=null,musicStarted=false;
 function startChristmasSong(retry=false){
@@ -228,8 +222,10 @@ function unlockChristmasMusic(){
 }
 document.addEventListener('pointerdown',unlockChristmasMusic,{once:true});
 document.addEventListener('keydown',unlockChristmasMusic,{once:true});
-// A few fireworks appear on their own
-setTimeout(()=>{randomBurst();},900);setTimeout(()=>{randomBurst();},1800);setInterval(()=>{if(Math.random()>.35)randomBurst()},4200);
+// Automatic fireworks: launch three rockets every second
+function launchFireworkShow(){for(let i=0;i<3;i++){const x=innerWidth*(.12+Math.random()*.76);const y=innerHeight*(.12+Math.random()*.34);launchFirework(x,y)}}
+launchFireworkShow();
+setInterval(launchFireworkShow,1000);
 </script>
 
 <script type="module">
