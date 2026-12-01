@@ -75,7 +75,12 @@
 
 
   /* Gift reveal and draggable Christmas greeting card */
-  .gift-stage{position:fixed;left:50%;top:67%;transform:translate(-50%,-50%);z-index:16;pointer-events:none}
+  .gift-stage{position:fixed;left:50%;top:67%;transform:translate(-50%,-50%);z-index:16;pointer-events:none;transition:transform .45s ease,top .45s ease,left .2s ease}
+  .gift-stage.minimized{top:86%;transform:translate(-50%,-50%) scale(.48)}
+  .gift-stage.minimized .gift-prompt{opacity:0;pointer-events:none}
+  .gift-stage.minimized .gift-sparkle{font-size:19px}
+  .gift-box.is-dragging{animation:none;cursor:grabbing}
+
   .gift-box{position:relative;width:142px;height:145px;border:0;background:none;cursor:pointer;pointer-events:auto;filter:drop-shadow(0 14px 22px #0009);animation:gift-float 2.7s ease-in-out infinite}
   @keyframes gift-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-9px) rotate(1deg)}}
   .gift-body{position:absolute;left:15px;bottom:8px;width:112px;height:83px;border-radius:5px 5px 10px 10px;background:linear-gradient(120deg,#a51f3b,#d83e58 48%,#8b1733);box-shadow:inset 0 0 0 2px #ffb9a766, inset -10px 0 18px #5b0d2b66}
@@ -183,10 +188,15 @@ for(let i=0;i<28;i++){const l=document.createElement('i');l.className='light';l.
 const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d');let W,H,particles=[];
 function resize(){W=canvas.width=innerWidth*devicePixelRatio;H=canvas.height=innerHeight*devicePixelRatio;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
 resize();addEventListener('resize',resize);
-function burst(x,y){const colors=['#ffd36e','#ff6b8b','#83dcff','#c5a2ff','#a5f2b1','#fff1c1'];const color=colors[Math.floor(Math.random()*colors.length)];for(let i=0;i<65;i++){const a=Math.PI*2*i/65+Math.random()*.08,s=1.1+Math.random()*4;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:65+Math.random()*25,max:90,color,size:1+Math.random()*2})}}
-function animate(){ctx.clearRect(0,0,innerWidth,innerHeight);particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.99;p.vy*=.99;p.life--;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.shadowBlur=12;ctx.shadowColor=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;ctx.shadowBlur=0;requestAnimationFrame(animate)}animate();
+function burst(x,y){const colors=['#ffd36e','#ff6b8b','#83dcff','#c5a2ff','#a5f2b1','#fff1c1'];for(let i=0;i<82;i++){const a=Math.PI*2*i/82+Math.random()*.08,s=2.2+Math.random()*5.2;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:48+Math.random()*16,max:64,color:colors[Math.floor(Math.random()*colors.length)],size:1.2+Math.random()*2.1})}}
+function animate(){ctx.clearRect(0,0,innerWidth,innerHeight);particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.025;p.vx*=.992;p.vy*=.992;p.life--;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;requestAnimationFrame(animate)}animate();
 function randomBurst(){burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.12+Math.random()*.42))}
-document.getElementById('fireworksBtn').addEventListener('click',()=>{randomBurst();setTimeout(randomBurst,350);setTimeout(randomBurst,700)});
+document.getElementById('fireworksBtn').addEventListener('click',()=>{
+  // Fire three separate shells immediately instead of scheduling delayed bursts.
+  burst(innerWidth*.28,innerHeight*.28);
+  burst(innerWidth*.5,innerHeight*.19);
+  burst(innerWidth*.73,innerHeight*.3);
+});
 // Try autoplaying the official YouTube audio. Browsers may require a user gesture.
 let musicFrame=null,musicStarted=false;
 function startChristmasSong(retry=false){
@@ -477,19 +487,52 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
   // Gift opens into a pop-out folding card; the card can be dragged by its handle.
   const giftBox=document.getElementById('giftBox');
+  const giftStage=document.getElementById('giftStage');
   const backdrop=document.getElementById('cardBackdrop');
   const card=document.getElementById('loveCard');
   const dragHandle=document.getElementById('cardDragHandle');
   const closeCard=()=>{
     backdrop.classList.remove('show');backdrop.setAttribute('aria-hidden','true');
-    // Restore the card and gift so the visitor can open the keepsake again.
+    // Fold the keepsake back into a small, movable gift icon.
+    giftStage.classList.add('minimized');
     setTimeout(()=>{
       giftBox.classList.remove('opening');
       card.removeAttribute('style');
       cardDrag=null;
     },500);
   };
+  let giftDrag=null, suppressGiftClick=false;
+  giftBox.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    const r=giftStage.getBoundingClientRect();
+    giftDrag={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top,moved:false};
+    giftBox.setPointerCapture(e.pointerId);
+  });
+  giftBox.addEventListener('pointermove',e=>{
+    if(!giftDrag||giftDrag.id!==e.pointerId)return;
+    const dx=e.clientX-giftDrag.x,dy=e.clientY-giftDrag.y;
+    if(!giftDrag.moved&&Math.hypot(dx,dy)<4)return;
+    if(!giftDrag.moved){
+      giftDrag.moved=true;giftBox.classList.add('is-dragging');
+      giftStage.style.left=giftDrag.left+'px';giftStage.style.top=giftDrag.top+'px';
+      giftStage.style.transform='none';
+    }
+    const maxX=Math.max(0,innerWidth-giftStage.offsetWidth),maxY=Math.max(0,innerHeight-giftStage.offsetHeight);
+    giftStage.style.left=Math.max(0,Math.min(maxX,giftDrag.left+dx))+'px';
+    giftStage.style.top=Math.max(0,Math.min(maxY,giftDrag.top+dy))+'px';
+  });
+  const finishGiftDrag=e=>{
+    if(!giftDrag||giftDrag.id!==e.pointerId)return;
+    if(giftDrag.moved)suppressGiftClick=true;
+    giftDrag=null;giftBox.classList.remove('is-dragging');
+  };
+  giftBox.addEventListener('pointerup',finishGiftDrag);
+  giftBox.addEventListener('pointercancel',finishGiftDrag);
+  giftBox.addEventListener('click',e=>{
+    if(suppressGiftClick){e.preventDefault();e.stopImmediatePropagation();suppressGiftClick=false;return;}
+  },true);
   giftBox.addEventListener('click',()=>{
+    giftStage.classList.remove('minimized');
     giftBox.classList.add('opening');
     setTimeout(()=>{
       card.removeAttribute('style');
